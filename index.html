@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cataleya's Canada Quiz! 🍁</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FF6EB4;
+    --purple: #A855F7;
+    --lavender: #C084FC;
+    --mint: #34D399;
+    --yellow: #FCD34D;
+    --coral: #FB7185;
+    --sky: #38BDF8;
+    --bg: #FFF0F8;
+    --card: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Floating background shapes */
+  .bg-shapes {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.12;
+    animation: float 8s ease-in-out infinite;
+  }
+  .shape:nth-child(1) { width: 300px; height: 300px; background: var(--pink); top: -80px; left: -80px; animation-delay: 0s; }
+  .shape:nth-child(2) { width: 200px; height: 200px; background: var(--purple); top: 20%; right: -60px; animation-delay: 2s; }
+  .shape:nth-child(3) { width: 150px; height: 150px; background: var(--yellow); bottom: 15%; left: 5%; animation-delay: 4s; }
+  .shape:nth-child(4) { width: 250px; height: 250px; background: var(--sky); bottom: -80px; right: 10%; animation-delay: 1s; }
+  .shape:nth-child(5) { width: 100px; height: 100px; background: var(--mint); top: 50%; left: 50%; animation-delay: 3s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(10deg); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ---- WELCOME SCREEN ---- */
+  .welcome-card {
+    background: white;
+    border-radius: 32px;
+    padding: 40px 36px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(168,85,247,0.15), 0 4px 20px rgba(0,0,0,0.08);
+    margin-top: 30px;
+    border: 3px solid #F3E8FF;
+    animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .maple-leaf {
+    font-size: 72px;
+    display: block;
+    animation: spin-bounce 3s ease-in-out infinite;
+    margin-bottom: 10px;
+  }
+
+  @keyframes spin-bounce {
+    0%, 100% { transform: rotate(-5deg) scale(1); }
+    50% { transform: rotate(5deg) scale(1.1); }
+  }
+
+  .welcome-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.6rem;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .welcome-subtitle {
+    font-size: 1.1rem;
+    color: #888;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+
+  .stars-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 28px;
+    font-size: 24px;
+  }
+
+  .star { animation: twinkle 1.5s ease-in-out infinite; }
+  .star:nth-child(2) { animation-delay: 0.3s; }
+  .star:nth-child(3) { animation-delay: 0.6s; }
+  .star:nth-child(4) { animation-delay: 0.9s; }
+  .star:nth-child(5) { animation-delay: 1.2s; }
+
+  @keyframes twinkle {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.7; }
+  }
+
+  .info-pills {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    background: #F3E8FF;
+    color: var(--purple);
+    padding: 8px 18px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .pill.pink { background: #FFE0F0; color: var(--pink); }
+  .pill.mint { background: #D1FAE5; color: #059669; }
+
+  .btn {
+    display: inline-block;
+    padding: 16px 48px;
+    border-radius: 100px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white;
+    box-shadow: 0 8px 24px rgba(168,85,247,0.4);
+  }
+  .btn-primary:hover { transform: scale(1.06) translateY(-2px); box-shadow: 0 12px 32px rgba(168,85,247,0.5); }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-secondary {
+    background: white;
+    color: var(--purple);
+    border: 3px solid var(--lavender);
+    font-size: 1.1rem;
+    padding: 12px 32px;
+  }
+  .btn-secondary:hover { background: #F3E8FF; transform: scale(1.04); }
+
+  /* ---- QUIZ SCREEN ---- */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 14px 20px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+  }
+
+  .q-counter {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--purple);
+  }
+
+  .score-badge {
+    background: linear-gradient(135deg, var(--yellow), #F59E0B);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  .progress-bar {
+    height: 12px;
+    background: #F3E8FF;
+    border-radius: 100px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    border-radius: 100px;
+    transition: width 0.5s ease;
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '⭐';
+    position: absolute;
+    right: -2px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+  }
+
+  .question-card {
+    background: white;
+    border-radius: 28px;
+    padding: 32px 28px;
+    box-shadow: 0 12px 40px rgba(168,85,247,0.12), 0 2px 10px rgba(0,0,0,0.06);
+    margin-bottom: 20px;
+    border: 2px solid #F3E8FF;
+    animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes slideIn {
+    0% { opacity: 0; transform: translateX(40px) scale(0.95); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .q-emoji {
+    font-size: 44px;
+    display: block;
+    margin-bottom: 12px;
+    animation: wiggle 2s ease-in-out infinite;
+  }
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+  }
+
+  .question-text {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #2D1B69;
+    line-height: 1.4;
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    padding: 16px 22px;
+    border-radius: 16px;
+    border: 2.5px solid #E9D5FF;
+    background: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #4B3B8C;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--pink);
+    background: #FFF0F8;
+    transform: translateX(4px);
+    box-shadow: 0 4px 16px rgba(255,110,180,0.2);
+  }
+
+  .option-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #F3E8FF;
+    color: var(--purple);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct {
+    border-color: var(--mint);
+    background: #ECFDF5;
+    color: #065F46;
+    animation: correctPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .option-btn.correct .option-letter { background: var(--mint); color: white; }
+
+  .option-btn.wrong {
+    border-color: var(--coral);
+    background: #FFF1F2;
+    color: #9F1239;
+    animation: shake 0.4s ease;
+  }
+  .option-btn.wrong .option-letter { background: var(--coral); color: white; }
+
+  .option-btn.reveal-correct {
+    border-color: var(--mint);
+    background: #ECFDF5;
+    color: #065F46;
+  }
+  .option-btn.reveal-correct .option-letter { background: var(--mint); color: white; }
+
+  @keyframes correctPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .feedback-box {
+    margin-top: 16px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 1rem;
+    display: none;
+    animation: popIn 0.3s ease;
+    line-height: 1.5;
+  }
+
+  .feedback-box.show { display: block; }
+  .feedback-box.correct-fb { background: #ECFDF5; color: #065F46; border: 2px solid var(--mint); }
+  .feedback-box.wrong-fb { background: #FFF1F2; color: #9F1239; border: 2px solid var(--coral); }
+
+  .next-btn-wrap { text-align: center; margin-top: 20px; }
+
+  /* ---- RESULTS SCREEN ---- */
+  .results-card {
+    background: white;
+    border-radius: 32px;
+    padding: 40px 32px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(168,85,247,0.18);
+    border: 3px solid #F3E8FF;
+    animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    margin-top: 30px;
+  }
+
+  .trophy {
+    font-size: 80px;
+    display: block;
+    margin-bottom: 10px;
+    animation: bounce 1s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .results-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.4rem;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .score-big {
+    font-family: 'Fredoka One', cursive;
+    font-size: 5rem;
+    color: var(--purple);
+    line-height: 1;
+    margin: 16px 0 4px;
+  }
+
+  .score-label {
+    font-size: 1.1rem;
+    color: #888;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .result-message {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #4B3B8C;
+    margin-bottom: 28px;
+    line-height: 1.5;
+    padding: 16px 20px;
+    background: #F3E8FF;
+    border-radius: 16px;
+  }
+
+  .confetti {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .review-list {
+    text-align: left;
+    margin: 20px 0 28px;
+  }
+
+  .review-item {
+    padding: 14px 16px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .review-item.correct-r { background: #ECFDF5; color: #065F46; border-left: 4px solid var(--mint); }
+  .review-item.wrong-r { background: #FFF1F2; color: #9F1239; border-left: 4px solid var(--coral); }
+
+  .review-item .review-q { font-weight: 800; display: block; margin-bottom: 4px; }
+
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* Celebration particles */
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-shapes">
+  <div class="shape"></div>
+  <div class="shape"></div>
+  <div class="shape"></div>
+  <div class="shape"></div>
+  <div class="shape"></div>
+</div>
+
+<div class="container">
+
+  <!-- WELCOME SCREEN -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-card">
+      <span class="maple-leaf">🍁</span>
+      <h1 class="welcome-title">Canada Quiz Time!</h1>
+      <p class="welcome-subtitle">Let's see what you know about Canadian government! 🇨🇦</p>
+      <div class="stars-row">
+        <span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span>
+      </div>
+      <div class="info-pills">
+        <span class="pill">📝 10 Questions</span>
+        <span class="pill pink">🎯 Grade 5</span>
+        <span class="pill mint">⏱️ ~5 Minutes</span>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()">Let's Go! 🚀</button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <span class="q-counter" id="q-counter">Question 1 of 10</span>
+      <span class="score-badge" id="score-display">⭐ 0 pts</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="question-card" id="question-card">
+      <span class="q-emoji" id="q-emoji">🏛️</span>
+      <p class="question-text" id="question-text"></p>
+    </div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="feedback-box" id="feedback-box"></div>
+    <div class="next-btn-wrap" id="next-btn-wrap" style="display:none">
+      <button class="btn btn-primary" onclick="nextQuestion()" id="next-btn">Next Question ➡️</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="screen" id="screen-results">
+    <div class="results-card">
+      <span class="trophy" id="trophy-emoji">🏆</span>
+      <h2 class="results-title" id="results-title">Amazing Work!</h2>
+      <div class="score-big" id="score-big">0/10</div>
+      <div class="score-label">questions correct</div>
+      <div class="result-message" id="result-message"></div>
+      <div class="review-list" id="review-list"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="restartQuiz()">Play Again! 🔄</button>
+        <button class="btn btn-secondary" onclick="showWelcome()">Home 🏠</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    emoji: "🏛️",
+    text: "What are the THREE levels of government in Canada?",
+    options: [
+      "Federal, Provincial, and Municipal",
+      "National, Regional, and City",
+      "Federal, State, and Local",
+      "Parliament, Senate, and Courts"
+    ],
+    correct: 0,
+    explanation: "✅ Canada has Federal (national), Provincial/Territorial, and Municipal (local/city) governments — each responsible for different things!"
+  },
+  {
+    emoji: "🇨🇦",
+    text: "Which level of government is responsible for national defence and immigration?",
+    options: [
+      "Municipal government",
+      "Provincial government",
+      "Federal government",
+      "School board"
+    ],
+    correct: 2,
+    explanation: "✅ The Federal (national) government handles big national issues like defence, immigration, currency, and national laws!"
+  },
+  {
+    emoji: "🏙️",
+    text: "Which level of government looks after garbage collection, parks, and local roads?",
+    options: [
+      "Federal government",
+      "Provincial government",
+      "Municipal (local) government",
+      "The Prime Minister"
+    ],
+    correct: 2,
+    explanation: "✅ Municipal governments take care of local services like garbage collection, parks, libraries, and local roads!"
+  },
+  {
+    emoji: "🗳️",
+    text: "What is the FIRST step in the election process?",
+    options: [
+      "Casting your ballot at a polling station",
+      "Counting the votes",
+      "Candidates campaign and share their ideas",
+      "The winner is announced"
+    ],
+    correct: 2,
+    explanation: "✅ First, candidates campaign and share their ideas with voters, then people vote, then votes are counted, then the winner is announced!"
+  },
+  {
+    emoji: "🌟",
+    text: "What does it mean to be a Canadian citizen?",
+    options: [
+      "You were born in Ottawa",
+      "You have rights AND responsibilities as a member of Canada",
+      "You can only speak English or French",
+      "You must vote in every election"
+    ],
+    correct: 1,
+    explanation: "✅ Being a citizen means having both rights (like freedom of expression and the right to vote) AND responsibilities (like obeying laws and respecting others)!"
+  },
+  {
+    emoji: "🗺️",
+    text: "What is a RIDING or electoral district?",
+    options: [
+      "A horse trail in a national park",
+      "The Prime Minister's house",
+      "A geographic area that elects one representative to government",
+      "A type of provincial law"
+    ],
+    correct: 2,
+    explanation: "✅ A riding is a geographic area that votes together to elect one representative (like an MP or MPP) to go to government on their behalf!"
+  },
+  {
+    emoji: "✅",
+    text: "Why is voting such an important right and responsibility?",
+    options: [
+      "Because everyone gets a prize for voting",
+      "Because it gives every citizen a voice in how the country is run",
+      "Because the government forces people to vote",
+      "Because it's the only way to meet your MP"
+    ],
+    correct: 1,
+    explanation: "✅ Voting lets citizens choose who represents them and makes decisions on their behalf. It's how everyone gets a voice in democracy!"
+  },
+  {
+    emoji: "⚖️",
+    text: "What is the DIFFERENCE between rights and responsibilities?",
+    options: [
+      "They are exactly the same thing",
+      "Rights are for adults only; responsibilities are for children",
+      "Rights are freedoms you have; responsibilities are duties you're expected to do",
+      "Rights cost money; responsibilities are free"
+    ],
+    correct: 2,
+    explanation: "✅ Rights are freedoms or entitlements (like the right to vote) and responsibilities are duties you're expected to fulfil (like obeying laws and paying taxes)!"
+  },
+  {
+    emoji: "🤝",
+    text: "Besides voting, what is ONE way Canadians can participate in democracy?",
+    options: [
+      "Ignoring the news",
+      "Signing petitions, attending town halls, or contacting your MP",
+      "Moving to a different country",
+      "Waiting for the government to ask for your opinion"
+    ],
+    correct: 1,
+    explanation: "✅ There are many ways to participate! You can sign petitions, contact your MP or MPP, attend town halls, volunteer, or stay informed about current events!"
+  },
+  {
+    emoji: "🏅",
+    text: "Which of these is a RESPONSIBILITY of Canadian citizens?",
+    options: [
+      "Choosing which country to live in",
+      "Getting free healthcare",
+      "Obeying the laws of Canada",
+      "Watching the news every day"
+    ],
+    correct: 2,
+    explanation: "✅ Obeying the laws of Canada is a key responsibility of all citizens. Other responsibilities include respecting others' rights and participating in your community!"
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let userAnswers = [];
+let answered = false;
+
+function startQuiz() {
+  currentQ = 0;
+  score = 0;
+  userAnswers = [];
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showWelcome() {
+  showScreen('screen-welcome');
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+
+  document.getElementById('q-counter').textContent = `Question ${currentQ + 1} of ${questions.length}`;
+  document.getElementById('score-display').textContent = `⭐ ${score} pts`;
+  document.getElementById('progress-fill').style.width = `${(currentQ / questions.length) * 100}%`;
+  document.getElementById('q-emoji').textContent = q.emoji;
+  document.getElementById('question-text').textContent = q.text;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span> ${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  fb.textContent = '';
+
+  document.getElementById('next-btn-wrap').style.display = 'none';
+
+  // Re-animate question card
+  const card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = '';
+}
+
+function selectAnswer(index) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentQ];
+  const buttons = document.querySelectorAll('.option-btn');
+  const fb = document.getElementById('feedback-box');
+
+  userAnswers.push({ question: q.text, selected: index, correct: q.correct, options: q.options });
+
+  if (index === q.correct) {
+    score++;
+    buttons[index].classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    fb.innerHTML = q.explanation;
+    document.getElementById('score-display').textContent = `⭐ ${score} pts`;
+    launchMini();
+  } else {
+    buttons[index].classList.add('wrong');
+    buttons[q.correct].classList.add('reveal-correct');
+    fb.className = 'feedback-box wrong-fb show';
+    fb.innerHTML = `❌ Not quite! ${q.explanation.replace('✅ ', '')}`;
+  }
+
+  buttons.forEach(b => b.disabled = true);
+
+  const nw = document.getElementById('next-btn-wrap');
+  nw.style.display = 'block';
+  const nextBtn = document.getElementById('next-btn');
+  if (currentQ === questions.length - 1) {
+    nextBtn.textContent = 'See My Results! 🎉';
+  } else {
+    nextBtn.textContent = 'Next Question ➡️';
+  }
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('progress-fill').style.width = '100%';
+  showScreen('screen-results');
+
+  const pct = score / questions.length;
+  let trophy, title, message;
+
+  if (pct === 1) {
+    trophy = '🏆'; title = 'Perfect Score!';
+    message = "WOW Cataleya! You got every single question right! You are a Canadian government superstar! 🌟 Keep this up and that B is coming your way!";
+  } else if (pct >= 0.8) {
+    trophy = '🥇'; title = 'Awesome Job!';
+    message = "Incredible work Cataleya! You really know your stuff about Canadian government! Just a little more practice and you'll be a total expert! 💪";
+  } else if (pct >= 0.6) {
+    trophy = '🥈'; title = 'Good Effort!';
+    message = "Nice work Cataleya! You're getting there! Review the questions you missed below and try again — you've totally got this! 📚✨";
+  } else if (pct >= 0.4) {
+    trophy = '⭐'; title = 'Keep Practising!';
+    message = "Good try Cataleya! This is tricky stuff! Look at the questions below, review your notes, and try again. You'll improve every time you practice! 💕";
+  } else {
+    trophy = '💫'; title = 'Let\'s Keep Studying!';
+    message = "Don't give up Cataleya! Every expert starts somewhere. Review your Social Studies notes, then try again. You've got this! 🌈";
+  }
+
+  document.getElementById('trophy-emoji').textContent = trophy;
+  document.getElementById('results-title').textContent = title;
+  document.getElementById('score-big').textContent = `${score}/10`;
+  document.getElementById('result-message').textContent = message;
+
+  // Review list
+  const reviewList = document.getElementById('review-list');
+  reviewList.innerHTML = '';
+  userAnswers.forEach((a, i) => {
+    const item = document.createElement('div');
+    const correct = a.selected === a.correct;
+    item.className = `review-item ${correct ? 'correct-r' : 'wrong-r'}`;
+    item.innerHTML = `
+      <span class="review-q">${correct ? '✅' : '❌'} Q${i+1}: ${a.question}</span>
+      ${!correct ? `<span>Your answer: ${a.options[a.selected]}<br>✅ Correct: ${a.options[a.correct]}</span>` : '<span>Well done!</span>'}
+    `;
+    reviewList.appendChild(item);
+  });
+
+  if (pct >= 0.8) launchConfetti();
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+// Mini confetti burst on correct answer
+function launchMini() {
+  const emojis = ['⭐', '🌟', '✨', '💫', '🎉'];
+  for (let i = 0; i < 6; i++) {
+    const el = document.createElement('div');
+    el.style.cssText = `
+      position: fixed;
+      font-size: ${20 + Math.random() * 16}px;
+      left: ${20 + Math.random() * 60}%;
+      top: 60%;
+      z-index: 999;
+      pointer-events: none;
+      animation: confettiFall ${0.8 + Math.random() * 0.6}s ease forwards;
+      animation-delay: ${Math.random() * 0.3}s;
+    `;
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+  }
+}
+
+function launchConfetti() {
+  const emojis = ['🎉', '⭐', '🏆', '🌟', '💖', '🍁', '✨', '🎊', '💫', '🥇'];
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.style.cssText = `
+        position: fixed;
+        font-size: ${18 + Math.random() * 24}px;
+        left: ${Math.random() * 100}%;
+        top: -30px;
+        z-index: 999;
+        pointer-events: none;
+        animation: confettiFall ${1.5 + Math.random() * 2}s ease forwards;
+      `;
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }, i * 80);
+  }
+}
+</script>
+</body>
+</html>
